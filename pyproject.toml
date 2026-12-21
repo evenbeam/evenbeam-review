@@ -1,7 +1,7 @@
 [project]
-name = "review-lab"
+name = "evenbeam-review"
 version = "0.1.0"
-description = "LLMOps laboratory for code review: static analyzers and one model call."
+description = "Evenbeam laboratory for code review: static analyzers and one model call."
 requires-python = ">=3.11"
 authors = [
   { name = "Muhammet Ali Varlik", email = "iletisim.muhammetalivarlik@gmail.com" }
@@ -18,7 +18,7 @@ dependencies = [
   "langfuse>=2.0.0",
   "pylint",
   "bandit",
-  "llmops-common"
+  "evenbeam-sdk"
 ]
 
 [project.optional-dependencies]
