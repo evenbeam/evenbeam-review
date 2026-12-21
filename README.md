@@ -1,4 +1,15 @@
-# 🧪 Review Lab: AI Code Reviewer
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/evenbeam/evenbeam/main/docs/brand/evenbeam-logo-dark.svg">
+    <img alt="Evenbeam" src="https://raw.githubusercontent.com/evenbeam/evenbeam/main/docs/brand/evenbeam-logo.svg" height="48">
+  </picture>
+</p>
+
+# evenbeam-review
+
+> Part of **[Evenbeam](https://github.com/evenbeam/evenbeam)**: open-source platform to build, evaluate and safely ship LLM agents.
+
+_Formerly LLMOps Studio._
 
 ![Stack: FastAPI | bandit | pylint | Langfuse](https://img.shields.io/badge/Stack-FastAPI%20%7C%20bandit%20%7C%20pylint%20%7C%20Langfuse-blue)
 
@@ -12,9 +23,9 @@ A model alone can invent issues and line numbers. Static analyzers are exact but
 4. Each finding has `severity`, `agent` (security, style or performance), `line`, `rule`, `message` and `source` (`bandit`, `pylint`, `ast` or `llm`).
 5. Langfuse traces the model call when its keys are set.
 
-The lab runs alone (`POST /review`, the UI page Review) or as the `code_review` node of an LLMOps Studio workflow. The GitHub webhook (below) uses the same review.
+The lab runs alone (`POST /review`, the UI page Review) or as the `code_review` node of an Evenbeam workflow. The GitHub webhook (below) uses the same review.
 
-`POST /review` takes `code_snippet`, `model` (a model of the gateway) and `instructions` (optional). The instructions are rules of a team that go after the system prompt; they do not change the output format. The `code` gate profile of LLMOps Studio sends the prompt of the agent version as `instructions`.
+`POST /review` takes `code_snippet`, `model` (a model of the gateway) and `instructions` (optional). The instructions are rules of a team that go after the system prompt; they do not change the output format. The `code` gate profile of Evenbeam sends the prompt of the agent version as `instructions`.
 
 ## Webhook security
 
@@ -37,23 +48,29 @@ This lab is built to be modular. Based on specific company needs, the following 
 
 | Client Requirement | Target Component | Modification |
 |---|---|---|
-| Cloud LLM (OpenAI/Anthropic) | `llmops-common` | Switch `OLLAMA_DEFAULT_MODEL` to OpenAI via `BaseLLMClient` |
+| Cloud LLM (OpenAI/Anthropic) | `evenbeam-sdk` | Switch `OLLAMA_DEFAULT_MODEL` to OpenAI via `BaseLLMClient` |
 | Other review prompt | `src/review_lab/review/reviewer.py` | Change `Reviewer.SYSTEM` |
 | Enterprise Observability | `.env` | Swap local Langfuse keys for Datadog or Arize AI |
 
 ## Licence of the analyzers
 
-The lab runs `pylint` as a separate process and reads its JSON output. `pylint` is licensed under GPL-2.0. The lab does not import or change it, and this repository does not contain its code. Its licence applies to the installed package, not to this repository (MIT). `bandit` is licensed under Apache-2.0.
+The lab runs `pylint` as a separate process and reads its JSON output. `pylint` is licensed under GPL-2.0. The lab does not import or change it, and this repository does not contain its code. Its licence applies to the installed package, not to this repository (Apache-2.0). `bandit` is licensed under Apache-2.0.
 
 ## 🚀 Setup Instructions
 
 ```bash
-cd ../../LLMOpsPlatform/llmops-platform && docker compose up -d ollama
+cd ../evenbeam-platform && docker compose up -d ollama
 
-cd ../../ReviewLab/review-lab
+cd ../evenbeam-review
 python -m venv .venv && source .venv/bin/activate  # .venv\Scripts\activate on Windows
 pip install -e .
 uvicorn review_lab.api:app --reload --port 8005
 ```
 
-Or via the full stack (`docker compose up --build` from `LLMOpsPlatform/llmops-platform`), and interact through the **Review Lab** tab in the [Studio UI](../../LLMOpsUI), or as a `code_review` node in a Studio DAG.
+Or via the full stack (`docker compose up --build` from `evenbeam-platform`), and interact through the **Review Lab** tab in the [Studio UI](../evenbeam-ui), or as a `code_review` node in a Studio DAG.
+
+## License
+
+Evenbeam is licensed under the Apache License 2.0. Versions released before 2026-12-21 were published under the MIT License. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The review lab runs `pylint` (GPL-2.0-or-later) only as a separate program with `subprocess` and reads its JSON output. The lab does not import `pylint` and this repository does not contain its code. The `pylint` license applies to the installed `pylint` package, not to this repository. When `pylint` is not installed, the review continues and the style step reports the error. `bandit` is licensed under Apache-2.0.

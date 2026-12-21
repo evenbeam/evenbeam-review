@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  LLMOPS_COMMON_REPO: LLMOps-Studio/llmops-common
+  EVENBEAM_SDK_REPO: evenbeam/evenbeam-sdk
 
 jobs:
   test-agents:
@@ -23,14 +23,14 @@ jobs:
       uses: actions/checkout@v3
 
     # --- Cross-repo dependency ---
-    # review_lab's pyproject.toml declares llmops-common as a bare
+    # review_lab's pyproject.toml declares evenbeam-sdk as a bare
     # dependency (no path/git spec), so CI has to check it out and install
     # it separately first, same as every other lab's CI.
-    - name: Checkout llmops-common (shared SDK)
+    - name: Checkout evenbeam-sdk (shared SDK)
       uses: actions/checkout@v3
       with:
-        repository: ${{ env.LLMOPS_COMMON_REPO }}
-        path: llmops-common-src
+        repository: ${{ env.EVENBEAM_SDK_REPO }}
+        path: evenbeam-sdk-src
 
     - name: Set up Python 3.11
       uses: actions/setup-python@v4
@@ -38,8 +38,8 @@ jobs:
         python-version: "3.11"
         cache: 'pip'
 
-    - name: Install llmops-common (editable)
-      run: pip install -e ./llmops-common-src
+    - name: Install evenbeam-sdk (editable)
+      run: pip install -e ./evenbeam-sdk-src
 
     - name: Install dependencies
       run: |

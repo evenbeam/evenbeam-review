@@ -1,8 +1,8 @@
 """Chat clients of the gateway models."""
 
+from evenbeam_sdk.client.auth import GatewayAuth
+from evenbeam_sdk.config.settings import settings
 from langchain_ollama import ChatOllama
-from llmops_common.client.auth import GatewayAuth
-from llmops_common.config.settings import settings
 
 from .models import ReviewDraft
 
@@ -32,7 +32,7 @@ class ChatModels:
 
     @staticmethod
     def client_kwargs() -> dict:
-        """httpx options: the call timeout and, behind llmops-gateway, the API key."""
+        """httpx options: the call timeout and, behind evenbeam-gateway, the API key."""
         options = dict(GatewayAuth.langchain_ollama_kwargs().get("client_kwargs", {}))
         options["timeout"] = settings.OLLAMA_TIMEOUT_SECONDS
         return options

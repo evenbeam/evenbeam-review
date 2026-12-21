@@ -3,8 +3,8 @@
 import time
 from typing import ClassVar
 
+from evenbeam_sdk.config.settings import settings
 from langchain_core.messages import HumanMessage, SystemMessage
-from llmops_common.config.settings import settings
 from pydantic import ValidationError
 
 from review_lab.findings import (

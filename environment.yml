@@ -1,4 +1,4 @@
-name: review-lab
+name: evenbeam-review
 
 channels:
   - conda-forge

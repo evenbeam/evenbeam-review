@@ -1,6 +1,6 @@
 .PHONY: setup env format lint test clean
 
-ENV_NAME = review-lab
+ENV_NAME = evenbeam-review
 
 setup:
 	@echo "Creating micromamba environment..."

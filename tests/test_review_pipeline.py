@@ -4,9 +4,9 @@ import json
 from unittest.mock import MagicMock, patch
 
 import httpx
+from evenbeam_sdk.config.settings import settings
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
-from llmops_common.config.settings import settings
 
 from review_lab.api import app
 from review_lab.findings import FindingCollector

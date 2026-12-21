@@ -3,10 +3,10 @@ import os
 
 import httpx
 import requests
+from evenbeam_sdk.config.settings import settings
+from evenbeam_sdk.observability.instrumentation import instrument_app
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from llmops_common.config.settings import settings
-from llmops_common.observability.instrumentation import instrument_app
 from pydantic import BaseModel, Field
 
 from review_lab.findings import ReviewResult
@@ -149,7 +149,7 @@ def process_pr_background(diff_url: str, comments_url: str):
     try:
         result = reviewer.review(code_diff)
         post_github_comment(
-            comments_url, result.review + "\n\n---\n*Review by LLMOps review-lab.*"
+            comments_url, result.review + "\n\n---\n*Review by Evenbeam review-lab.*"
         )
     except Exception as e:  # noqa: BLE001
         print(f"Background PR processing failed: {e}")
