@@ -54,7 +54,7 @@ This lab is built to be modular. Based on specific company needs, the following 
 
 ## Licence of the analyzers
 
-The lab runs `pylint` as a separate process and reads its JSON output. `pylint` is licensed under GPL-2.0. The lab does not import or change it, and this repository does not contain its code. Its licence applies to the installed package, not to this repository (MIT). `bandit` is licensed under Apache-2.0.
+The lab runs `pylint` as a separate process and reads its JSON output. `pylint` is licensed under GPL-2.0. The lab does not import or change it, and this repository does not contain its code. Its licence applies to the installed package, not to this repository (Apache-2.0). `bandit` is licensed under Apache-2.0.
 
 ## 🚀 Setup Instructions
 
@@ -68,3 +68,9 @@ uvicorn review_lab.api:app --reload --port 8005
 ```
 
 Or via the full stack (`docker compose up --build` from `evenbeam-platform`), and interact through the **Review Lab** tab in the [Studio UI](../evenbeam-ui), or as a `code_review` node in a Studio DAG.
+
+## License
+
+Evenbeam is licensed under the Apache License 2.0. Versions released before 2026-12-21 were published under the MIT License. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The review lab runs `pylint` (GPL-2.0-or-later) only as a separate program with `subprocess` and reads its JSON output. The lab does not import `pylint` and this repository does not contain its code. The `pylint` license applies to the installed `pylint` package, not to this repository. When `pylint` is not installed, the review continues and the style step reports the error. `bandit` is licensed under Apache-2.0.
