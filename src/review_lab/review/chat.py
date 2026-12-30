@@ -2,6 +2,7 @@
 
 from evenbeam_sdk.client.auth import GatewayAuth
 from evenbeam_sdk.config.settings import settings
+from evenbeam_sdk.observability.usage import LangChainMeter
 from langchain_ollama import ChatOllama
 
 from .models import ReviewDraft
@@ -27,6 +28,7 @@ class ChatModels:
                 temperature=0.1,
                 format=ReviewDraft.model_json_schema(),
                 client_kwargs=self.client_kwargs(),
+                callbacks=LangChainMeter.callbacks(),
             )
         return self._clients[name]
 

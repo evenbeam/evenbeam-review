@@ -32,6 +32,14 @@ jobs:
         repository: ${{ env.EVENBEAM_SDK_REPO }}
         path: evenbeam-sdk-src
 
+    # A release changes some repositories together: test with the same branch.
+    - name: Use the branch of this pull request in evenbeam-sdk-src, if it has one
+      if: github.head_ref != ''
+      run: |
+        if git -C evenbeam-sdk-src fetch --depth 1 origin "$GITHUB_HEAD_REF"; then
+          git -C evenbeam-sdk-src checkout FETCH_HEAD
+        fi
+
     - name: Set up Python 3.11
       uses: actions/setup-python@v4
       with:

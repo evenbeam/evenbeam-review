@@ -55,7 +55,8 @@ def test_review_failure_returns_500(mock_draft):
     response = client.post("/review", json={"code_snippet": "print(1)"})
 
     assert response.status_code == 500
-    assert "model call exploded" in response.json()["detail"]
+    detail = response.json()["detail"]
+    assert detail == "the model could not finish the work. Try again"
 
 
 def test_webhook_ignores_non_opened_events():

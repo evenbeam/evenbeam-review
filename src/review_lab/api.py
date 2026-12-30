@@ -4,6 +4,7 @@ import os
 import httpx
 import requests
 from evenbeam_sdk.config.settings import settings
+from evenbeam_sdk.observability.failures import FailureText
 from evenbeam_sdk.observability.instrumentation import instrument_app
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -95,7 +96,7 @@ def review_code(request: ReviewRequest) -> ReviewResult:
     except ReviewOutputError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from None
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Review failed: {e!s}")
+        raise HTTPException(status_code=500, detail=FailureText.say(e))
 
 
 @app.post("/webhook/github")

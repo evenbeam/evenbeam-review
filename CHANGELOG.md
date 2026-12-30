@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+### Changed
+- An error is one sentence that says what to do. The log has the details.
+
 ## 1.0.0 (2026-12-22)
 
 ### Changed
