@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # A release that is only some days old can be a stolen one.
+    cooldown:
+      default-days: 7
+    groups:
+      all:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    # A release that is only some days old can be a stolen one.
+    cooldown:
+      default-days: 7
+    groups:
+      all:
+        patterns: ["*"]
