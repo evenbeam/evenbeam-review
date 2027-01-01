@@ -10,6 +10,7 @@ the URL check is a second barrier.
 import hashlib
 import hmac
 import os
+import re
 from urllib.parse import urlsplit
 
 
@@ -17,11 +18,14 @@ class GitHubWebhook:
     SIGNATURE_HEADER = "X-Hub-Signature-256"
     SECRET_ENV = "GITHUB_WEBHOOK_SECRET"
     PREFIX = "sha256="
+    # GitHub sends up to 25 MB; the event of a pull request is far smaller.
+    MAX_BODY_BYTES = 2_000_000
     # Hosts of PR diffs and of the comments API.
     DIFF_HOSTS = frozenset(
         {"github.com", "api.github.com", "patch-diff.githubusercontent.com"}
     )
     API_HOSTS = frozenset({"api.github.com"})
+    COMMENTS_PATH = re.compile(r"/repos/[\w.-]+/[\w.-]+/issues/\d+/comments")
 
     def __init__(self, secret: str) -> None:
         self._secret = secret.encode("utf-8")
@@ -51,8 +55,14 @@ class GitHubWebhook:
         return cls._https_host(url) in cls.DIFF_HOSTS
 
     @classmethod
-    def is_api_url(cls, url: str) -> bool:
-        return cls._https_host(url) in cls.API_HOSTS
+    def is_comments_url(cls, url: str) -> bool:
+        """The comments of one issue: the token goes nowhere else."""
+        parts = urlsplit(url)
+        return (
+            cls._https_host(url) in cls.API_HOSTS
+            and cls.COMMENTS_PATH.fullmatch(parts.path) is not None
+            and not parts.query
+        )
 
     @staticmethod
     def _https_host(url: str) -> str | None:

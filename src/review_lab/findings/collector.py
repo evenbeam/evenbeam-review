@@ -28,6 +28,10 @@ class FindingCollector:
         "info": Severity.LOW,
     }
     TIMEOUT_S: ClassVar[int] = 60
+    # The tools only read the code. A file made to be hard to read meets
+    # these limits, and the lab goes on.
+    MEMORY_KB: ClassVar[int] = 1_500_000
+    LIMITS: ClassVar[str] = 'ulimit -v "$0" && ulimit -t "$1" && shift && exec "$@"'
 
     def collect(self, code: str) -> tuple[list[Finding], list[AnalyzerStep]]:
         findings: list[Finding] = []
@@ -42,6 +46,10 @@ class FindingCollector:
             try:
                 found = analyzer(code)
                 error = None
+            except subprocess.TimeoutExpired:
+                found, error = [], f"stopped after {self.TIMEOUT_S} s"
+            except (RecursionError, MemoryError):
+                found, error = [], "the code is too deep for this check"
             except (OSError, subprocess.SubprocessError, ValueError) as exc:
                 found, error = [], str(exc)
             findings += found
@@ -120,18 +128,20 @@ class FindingCollector:
         return findings
 
     def _run(self, command: list[str], code: str) -> str:
-        """Runs a tool on the code in a temporary file and removes the file."""
-        handle, path = tempfile.mkstemp(suffix=".py")
-        try:
-            with os.fdopen(handle, "w", encoding="utf-8") as file:
+        """Runs a tool on the code in a temporary folder and removes it. The
+        tool sees no key of the lab and no other file."""
+        with tempfile.TemporaryDirectory(prefix="review-") as folder:
+            path = os.path.join(folder, "change.py")
+            with open(path, "w", encoding="utf-8", errors="replace") as file:
                 file.write(code)
+            limits = [str(self.MEMORY_KB), str(self.TIMEOUT_S)]
             result = subprocess.run(
-                [*command, path],
+                ["sh", "-c", self.LIMITS, *limits, *command, path],
                 capture_output=True,
                 text=True,
                 timeout=self.TIMEOUT_S,
                 check=False,
+                cwd=folder,
+                env={"PATH": os.environ.get("PATH", ""), "HOME": folder},
             )
             return result.stdout
-        finally:
-            os.unlink(path)

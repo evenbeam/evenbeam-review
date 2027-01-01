@@ -1,8 +1,8 @@
 import json
+import logging
 import os
 
 import httpx
-import requests
 from evenbeam_sdk.config.settings import settings
 from evenbeam_sdk.limits import Line, Name, Text
 from evenbeam_sdk.observability.failures import FailureText
@@ -13,7 +13,14 @@ from pydantic import BaseModel, Field
 
 from review_lab.findings import ReviewResult
 from review_lab.review import Reviewer, ReviewOutputError
-from review_lab.webhooks import GitHubWebhook
+from review_lab.webhooks import (
+    Deliveries,
+    DiffTooLargeError,
+    GitHubWebhook,
+    PullRequestPort,
+)
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Review Lab - AI Code Reviewer",
@@ -38,6 +45,8 @@ app.add_middleware(
 )
 
 reviewer = Reviewer()
+github = PullRequestPort()
+deliveries = Deliveries()
 
 
 @app.get("/health")
@@ -53,24 +62,6 @@ class ReviewRequest(BaseModel):
     model: Name | None = None
     # Extra rules for the model (e.g. the prompt of an agent version).
     instructions: str | None = Field(default=None, max_length=8000)
-
-
-def post_github_comment(pr_comments_url: str, comment_body: str):
-    """Posts the final AI review back to the GitHub PR."""
-    token = os.getenv("GITHUB_TOKEN")
-    if not token:
-        print("⚠️ GITHUB_TOKEN not set. Skipping actual PR comment posting.")
-        return
-
-    headers = {
-        "Authorization": f"token {token}",
-        "Accept": "application/vnd.github.v3+json",
-    }
-    response = requests.post(
-        pr_comments_url, json={"body": comment_body}, headers=headers, timeout=30
-    )
-    if response.status_code != 201:
-        print(f"❌ Failed to post comment: {response.text}")
 
 
 @app.post("/review")
@@ -116,7 +107,11 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
             status_code=503,
             detail=f"Webhook disabled: set {GitHubWebhook.SECRET_ENV}.",
         )
-    body = await request.body()
+    body = b""
+    async for part in request.stream():
+        body += part
+        if len(body) > GitHubWebhook.MAX_BODY_BYTES:
+            raise HTTPException(status_code=413, detail="The event is too large.")
     if not webhook.verify(body, request.headers.get(GitHubWebhook.SIGNATURE_HEADER)):
         raise HTTPException(status_code=401, detail="Invalid webhook signature.")
     try:
@@ -131,9 +126,12 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
         comments_url = pr_data.get("comments_url", "")
         if not (
             GitHubWebhook.is_diff_url(diff_url)
-            and GitHubWebhook.is_api_url(comments_url)
+            and GitHubWebhook.is_comments_url(comments_url)
         ):
             raise HTTPException(status_code=422, detail="PR URLs are not GitHub URLs.")
+
+        if not deliveries.is_new(body):
+            return {"status": "ignored", "message": "This event came already."}
 
         # The diff download and the review run in the background: GitHub
         # expects a fast answer, and a blocking call here would stop the
@@ -147,11 +145,10 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
 
 def process_pr_background(diff_url: str, comments_url: str):
     """Background task: fetch the diff, review it, post the result."""
-    code_diff = requests.get(diff_url, timeout=30).text
     try:
-        result = reviewer.review(code_diff)
-        post_github_comment(
-            comments_url, result.review + "\n\n---\n*Review by Evenbeam review-lab.*"
-        )
+        result = reviewer.review(github.diff(diff_url))
+        github.comment(comments_url, result.review)
+    except DiffTooLargeError as too_large:
+        github.comment(comments_url, str(too_large))
     except Exception as e:  # noqa: BLE001
-        print(f"Background PR processing failed: {e}")
+        logger.error("the review of a pull request failed: %s", type(e).__name__)

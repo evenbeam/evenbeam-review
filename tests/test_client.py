@@ -1,12 +1,12 @@
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
 
 from review_lab.api import app
 from review_lab.review import ReviewDraft, Reviewer
-from review_lab.webhooks import GitHubWebhook
+from review_lab.webhooks import Deliveries, GitHubWebhook, PullRequestPort
 
 # Initialize FastAPI Test Client
 client = TestClient(app)
@@ -32,6 +32,8 @@ class SignedWebhook:
 
 @pytest.fixture(autouse=True)
 def webhook_secret(monkeypatch):
+    # No event of another test.
+    monkeypatch.setattr("review_lab.api.deliveries", Deliveries())
     monkeypatch.setenv(GitHubWebhook.SECRET_ENV, SECRET)
 
 
@@ -80,14 +82,12 @@ def test_webhook_missing_pull_request_is_ignored():
     assert response.json()["status"] == "ignored"
 
 
-@patch("review_lab.api.post_github_comment")
+@patch.object(PullRequestPort, "comment")
 @patch.object(Reviewer, "draft")
-@patch("review_lab.api.requests.get")
+@patch.object(PullRequestPort, "diff")
 def test_webhook_opened_pr_queues_review(mock_get, mock_draft, mock_post_comment):
     """An opened-PR webhook should fetch the diff, queue the review, and respond immediately (202-style accept)."""
-    mock_diff_response = MagicMock()
-    mock_diff_response.text = "diff --git a/foo.py b/foo.py"
-    mock_get.return_value = mock_diff_response
+    mock_get.return_value = "diff --git a/foo.py b/foo.py"
     mock_draft.return_value = ReviewDraft(summary="Looks fine.")
 
     payload = {
@@ -107,9 +107,7 @@ def test_webhook_opened_pr_queues_review(mock_get, mock_draft, mock_post_comment
     }
     # The background task runs synchronously under TestClient, so by the
     # time the request returns, the diff was fetched and the pipeline ran.
-    mock_get.assert_called_once_with(
-        "https://api.github.com/repos/x/y/pulls/1.diff", timeout=30
-    )
+    mock_get.assert_called_once_with("https://api.github.com/repos/x/y/pulls/1.diff")
     mock_draft.assert_called_once()
     mock_post_comment.assert_called_once()
 
@@ -146,7 +144,7 @@ class TestWebhookSignature:
         )
         assert response.status_code == 401
 
-    @patch("review_lab.api.requests.get")
+    @patch.object(PullRequestPort, "diff")
     def test_urls_outside_github_are_refused(self, mock_get):
         """The token must never go to a host from the payload."""
         for field, url in (
