@@ -4,6 +4,7 @@ import os
 import httpx
 import requests
 from evenbeam_sdk.config.settings import settings
+from evenbeam_sdk.limits import Line, Name, Text
 from evenbeam_sdk.observability.failures import FailureText
 from evenbeam_sdk.observability.instrumentation import instrument_app
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
@@ -46,10 +47,10 @@ def health_check():
 
 
 class ReviewRequest(BaseModel):
-    code_snippet: str
-    pr_url: str | None = None
+    code_snippet: Text
+    pr_url: Line | None = None
     # A model name of the gateway; default OLLAMA_DEFAULT_MODEL.
-    model: str | None = None
+    model: Name | None = None
     # Extra rules for the model (e.g. the prompt of an agent version).
     instructions: str | None = Field(default=None, max_length=8000)
 
