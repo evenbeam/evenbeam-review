@@ -6,6 +6,7 @@
 - An error is one sentence that says what to do. The log has the details.
 
 ### Security
+- The model gets every text from outside between marks that the text cannot close, with the rule not to follow it.
 - A review comment on GitHub notifies nobody and has no link, picture or HTML. The same event works one time, a large change gets a short answer, and the token writes only comments of a pull request.
 - The analyzers see no key and stop at a memory and a time limit.
 - A text or a list over the limit gets a 422 before any work starts.
