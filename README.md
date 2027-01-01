@@ -49,6 +49,8 @@ The Review page of evenbeam-ui shows the findings by line. The Workflow Studio n
 | `X-Hub-Signature-256` is missing or wrong | 401. |
 | The diff URL or the comments URL is not a GitHub HTTPS URL | 422. The lab does not send `GITHUB_TOKEN` to other hosts. |
 
+For `GITHUB_TOKEN`, make a *fine-grained* token with an end: **one** repository, and only the permission **Pull requests: read and write**. Do not use a classic token: it opens every repository of its owner. The title, the diff and the texts of a pull request come from other people, so the lab writes them without links and mentions.
+
 The lab compares the HMAC-SHA256 of the raw body in constant time. The review runs in a background task, thus GitHub gets a fast answer.
 
 ## Run alone
