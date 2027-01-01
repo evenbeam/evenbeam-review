@@ -5,6 +5,10 @@
 ### Changed
 - An error is one sentence that says what to do. The log has the details.
 
+### Security
+- Current packages: `langchain-core` 1.x and `langchain-ollama` 1.x.
+
+
 ## 1.0.0 (2026-12-22)
 
 ### Changed
