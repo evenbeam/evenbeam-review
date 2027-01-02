@@ -13,8 +13,6 @@ _Formerly LLMOps Studio._
 
 **Reviews Python code with static analyzers and one model call: the analyzers find the exact issues, the model writes the comment and adds what they miss.**
 
-> This README uses ASD-STE100 Simplified Technical English.
-
 ## How a review works
 
 1. `bandit` finds security issues, `pylint` finds style issues and an AST check finds nested loops (O(n²)).
@@ -49,6 +47,8 @@ The Review page of evenbeam-ui shows the findings by line. The Workflow Studio n
 | `X-Hub-Signature-256` is missing or wrong | 401. |
 | The diff URL or the comments URL is not a GitHub HTTPS URL | 422. The lab does not send `GITHUB_TOKEN` to other hosts. |
 
+For `GITHUB_TOKEN`, make a *fine-grained* token with an end: **one** repository, and only the permission **Pull requests: read and write**. Do not use a classic token: it opens every repository of its owner. The title, the diff and the texts of a pull request come from other people, so the lab writes them without links and mentions.
+
 The lab compares the HMAC-SHA256 of the raw body in constant time. The review runs in a background task, thus GitHub gets a fast answer.
 
 ## Run alone
@@ -74,3 +74,7 @@ The tests use fakes for the model and the stores. They need no GPU and no model 
 Evenbeam is licensed under the Apache License 2.0. Versions released before 2026-12-21 were published under the MIT License. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 The lab runs `pylint` (GPL-2.0-or-later) only as a separate program with `subprocess` and reads its JSON output. The lab does not import `pylint`, and this repository does not contain its code. The `pylint` license applies to the installed `pylint` package, not to this repository. When `pylint` is not installed, the review continues and the style step reports the error. `bandit` is licensed under Apache-2.0.
+
+## Trademarks
+
+The Evenbeam name and logo are not licensed under Apache 2.0 and may not be used to endorse or name derived products without permission.
