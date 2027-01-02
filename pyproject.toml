@@ -5,7 +5,7 @@ description = "Evenbeam laboratory for code review: static analyzers and one mod
 license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [
-  { name = "Muhammet Ali Varlik", email = "iletisim.muhammetalivarlik@gmail.com" }
+  { name = "Muhammet Ali Varlık", email = "iletisim.muhammetalivarlik@gmail.com" }
 ]
 
 dependencies = [
